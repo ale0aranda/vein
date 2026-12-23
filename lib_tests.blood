@@ -1,0 +1,51 @@
+namespace vein
+
+test "run captures stdout" {
+    provide { std.sys.Host } {
+        let output = run("echo", ["hello"])?
+        assert output.stdout == "hello\n"
+    }
+}
+
+test "run captures stderr" {
+    provide { std.sys.Host } {
+        let output = run("sh", ["-c", "printf error >&2"])?
+        assert output.stderr == "error"
+    }
+}
+
+test "run preserves nonzero exit status" {
+    provide { std.sys.Host } {
+        let output = run("false", [])?
+        assert output.status is .Code { code: 1 }
+    }
+}
+
+test "run_checked rejects nonzero exit status" {
+    provide { std.sys.Host } {
+        let rejected = try {
+            run_checked("false", [])?
+            false
+        } catch {
+            std.sys.Nonzero { .. } => true,
+            std.sys.IoError { .. } => false
+        }
+
+        assert rejected
+    }
+}
+
+@derive(Copy, Show)
+enum CheckedError {
+    Io,
+    Nonzero
+}
+
+fn test_run_checked() -> std.sys.Output
+needs { std.sys.Process }
+fails { CheckedError } {
+    run_checked("false", []) catch {
+        std.sys.IoError { .. } => fail .Io,
+        std.sys.Nonzero { .. } => fail .Nonzero
+    }
+}

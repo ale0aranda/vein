@@ -1,0 +1,21 @@
+namespace vein
+
+fn make_command(program: str, move args: Vec<str>) -> std.sys.Command {
+    let cmd = std.sys.command(program)
+    cmd.args = move args
+    cmd.stdout = .Capture
+    cmd.stderr = .Capture
+    cmd
+}
+
+pub fn run(program: str, move args: Vec<str>) -> std.sys.Output
+needs { std.sys.Process }
+fails { std.sys.IoError } {
+    std.sys.Process.run_status(make_command(program, move args))?
+}
+
+pub fn run_checked(program: str, move args: Vec<str>) -> std.sys.Output
+needs { std.sys.Process }
+fails { std.sys.IoError, std.sys.Nonzero } {
+    std.sys.Process.run(make_command(program, move args))?
+}
