@@ -86,3 +86,10 @@ test "run captures stdout and stderr independently" {
         assert output.stderr == "error"
     }
 }
+
+test "output returns stdout" {
+    provide { std.sys.Host } {
+        let result = output("echo", ["hello"])?
+        assert result == "hello\n"
+    }
+}

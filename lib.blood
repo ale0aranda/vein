@@ -19,3 +19,9 @@ needs { std.sys.Process }
 fails { std.sys.IoError, std.sys.Nonzero } {
     std.sys.Process.run(make_command(program, move args))?
 }
+
+pub fn output(program: str, move args: Vec<str>) -> str
+needs { std.sys.Process }
+fails { std.sys.IoError, std.sys.Nonzero } {
+    run_checked(program, move args)?.stdout
+}
