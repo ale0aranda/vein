@@ -27,7 +27,7 @@ fails { std.sys.IoError, std.sys.Nonzero } {
 }
 
 pub fn succeeded(output: std.sys.Output) -> bool {
-    output.status is .Code { code: 0 }
+    exit_code(output) == .Some(0)
 }
 
 pub fn exit_code(output: std.sys.Output) -> Option<u8> {

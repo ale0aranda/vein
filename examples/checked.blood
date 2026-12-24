@@ -1,0 +1,8 @@
+namespace vein.examples.checked
+
+pub fn main() -> u8
+needs { std.sys.Process }
+fails { std.sys.IoError, std.sys.Nonzero } {
+    vein.run_checked("git", ["status", "--short"])?
+    0
+}

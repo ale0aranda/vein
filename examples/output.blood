@@ -1,0 +1,8 @@
+namespace vein.examples.output
+
+pub fn main() -> u8
+needs { std.sys.Process }
+fails { std.sys.IoError, std.sys.Nonzero } {
+    let result = vein.output("echo", ["Hello from Vein"])?
+    if result == "Hello from Vein\n" { 0 } else { 1 }
+}
