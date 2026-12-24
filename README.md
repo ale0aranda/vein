@@ -188,6 +188,7 @@ See the [examples](examples/) directory for complete usage examples.
 | [`basic.blood`](examples/basic.blood) | Basic process execution. |
 | [`checked.blood`](examples/checked.blood) | Checked execution. |
 | [`output.blood`](examples/output.blood) | Capturing stdout. |
+| [`configured.blood`](examples/configured.blood) | Configurable execution with a working directory and timeout. |
 
 ## Development
 

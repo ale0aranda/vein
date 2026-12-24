@@ -1,0 +1,25 @@
+namespace vein.examples.configured
+
+pub fn main() -> u8
+needs { std.sys.Process, std.sys.Stdio }
+fails { std.sys.IoError } {
+    let options = vein.Options {
+        cwd: .Some("./examples"),
+        env: .None,
+        timeout_ns: 5_000_000_000
+    }
+
+    let result = vein.run_with(
+        "git",
+        ["rev-parse", "--show-toplevel"],
+        options
+    )?
+
+    if !vein.succeeded(result) {
+        std.sys.Stdio.write_out(result.stderr)?
+        return 1
+    }
+
+    std.sys.Stdio.write_out(result.stdout)?
+    0
+}
