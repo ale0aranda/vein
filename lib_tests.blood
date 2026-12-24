@@ -69,3 +69,11 @@ test "run passes arguments correctly" {
         assert output.stdout == "hello vein"
     }
 }
+
+test "run_checked accepts successful process" {
+    provide { std.sys.Host } {
+        let output = run_checked("echo", ["hello"])?
+        assert output.stdout == "hello\n"
+        assert output.status is .Code { code: 0 }
+    }
+}
