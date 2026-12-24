@@ -1,39 +1,127 @@
 namespace vein
 
-fn make_command(program: str, move args: Vec<str>) -> std.sys.Command {
+/// Options for configuring an external process.
+pub struct Options {
+    /// Working directory. None uses the current directory.
+    cwd: Option<str> = .None,
+
+    /// Environment entries in KEY=VALUE format.
+    /// None inherits the current environment.
+    /// Some replaces the entire environment.
+    env: Option<Vec<str>> = .None,
+
+    /// Maximum execution time in nanoseconds.
+    /// Zero means no timeout.
+    timeout_ns: u64 = 0
+}
+
+fn make_command(
+    program: str,
+    move args: Vec<str>,
+    move options: Options
+) -> std.sys.Command {
     let cmd = std.sys.command(program)
+
     cmd.args = move args
+    cmd.timeout_ns = options.timeout_ns
+
+    if options.cwd is .Some(path) {
+        cmd.cwd = path
+    }
+
+    let env = options.env
+    cmd.env = move env
+
     cmd.stdout = .Capture
     cmd.stderr = .Capture
+
     cmd
 }
 
-pub fn run(program: str, move args: Vec<str>) -> std.sys.Output
+/// Executes a command with custom options and captures its output.
+///
+/// Nonzero exit statuses are returned as data.
+/// Timeouts and I/O errors fail.
+pub fn run_with(
+    program: str,
+    move args: Vec<str>,
+    move options: Options
+) -> std.sys.Output
 needs { std.sys.Process }
 fails { std.sys.IoError } {
-    std.sys.Process.run_status(make_command(program, move args))?
+    std.sys.Process.run_status(
+        make_command(program, move args, move options)
+    )?
 }
 
-pub fn run_checked(program: str, move args: Vec<str>) -> std.sys.Output
+/// Executes a command with custom options and requires a zero exit status.
+///
+/// A nonzero exit status fails with std.sys.Nonzero,
+/// preserving the complete process output.
+pub fn run_checked_with(
+    program: str,
+    move args: Vec<str>,
+    move options: Options
+) -> std.sys.Output
 needs { std.sys.Process }
 fails { std.sys.IoError, std.sys.Nonzero } {
-    std.sys.Process.run(make_command(program, move args))?
+    std.sys.Process.run(
+        make_command(program, move args, move options)
+    )?
 }
 
-pub fn output(program: str, move args: Vec<str>) -> str
+/// Executes a command using the default options.
+///
+/// Nonzero exit statuses are returned as data.
+pub fn run(
+    program: str,
+    move args: Vec<str>
+) -> std.sys.Output
+needs { std.sys.Process }
+fails { std.sys.IoError } {
+    run_with(
+        program,
+        move args,
+        Options { cwd: .None, env: .None, timeout_ns: 0 }
+    )?
+}
+
+/// Executes a command using the default options and requires success.
+pub fn run_checked(
+    program: str,
+    move args: Vec<str>
+) -> std.sys.Output
+needs { std.sys.Process }
+fails { std.sys.IoError, std.sys.Nonzero } {
+    run_checked_with(
+        program,
+        move args,
+        Options { cwd: .None, env: .None, timeout_ns: 0 }
+    )?
+}
+
+/// Executes a command and returns its standard output.
+pub fn output(
+    program: str,
+    move args: Vec<str>
+) -> str
 needs { std.sys.Process }
 fails { std.sys.IoError, std.sys.Nonzero } {
     run_checked(program, move args)?.stdout
 }
 
+/// Returns whether a process exited successfully.
 pub fn succeeded(output: std.sys.Output) -> bool {
     exit_code(output) == .Some(0)
 }
 
+/// Returns the process exit code.
+///
+/// Returns None when the process was terminated by a signal
+/// or its exit status is unknown.
 pub fn exit_code(output: std.sys.Output) -> Option<u8> {
     match output.status {
         .Code { code } => .Some(code),
         .Signal { .. } | .Unknown => .None
     }
 }
-

@@ -121,3 +121,76 @@ test "exit_code returns zero for successful process" {
         assert exit_code(output) == .Some(0)
     }
 }
+
+
+test "run_with respects the working directory" {
+    provide { std.sys.Host } {
+        let options = Options {
+            cwd: .Some("/"),
+            env: .None,
+            timeout_ns: 0
+        }
+
+        let result = run_with("pwd", [], options)?
+        assert result.stdout == "/\n"
+    }
+}
+
+test "run_with replaces the process environment" {
+    provide { std.sys.Host } {
+        let options = Options {
+            cwd: .None,
+            env: .Some(["PATH=/usr/bin:/bin", "VEIN_TEST_VALUE=hello"]),
+            timeout_ns: 0
+        }
+
+        let result = run_with(
+            "sh",
+            ["-c", "printf '%s' \"$$VEIN_TEST_VALUE\""],
+            options
+        )?
+
+        assert result.stdout == "hello"
+    }
+}
+
+test "run_with enforces the execution timeout" {
+    provide { std.sys.Host } {
+        let options = Options {
+            cwd: .None,
+            env: .None,
+            timeout_ns: 100_000_000
+        }
+
+        let timed_out = try {
+            let _ = run_with(
+                "sh",
+                ["-c", "while :; do :; done"],
+                options
+            )?
+            false
+        } catch {
+            std.sys.IoError { .. } => true
+        }
+
+        assert timed_out
+    }
+}
+
+test "run_checked_with rejects nonzero exit status" {
+    provide { std.sys.Host } {
+        let rejected = try {
+            let _ = run_checked_with(
+                "false",
+                [],
+                Options {}
+            )?
+            false
+        } catch {
+            std.sys.Nonzero { .. } => true,
+            std.sys.IoError { .. } => false
+        }
+
+        assert rejected
+    }
+}
