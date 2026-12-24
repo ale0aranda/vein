@@ -31,10 +31,10 @@ jobs:
       - name: Read Blood version
         id: blood-version
         run: |
-          version="$(sed -n 's/^[[:space:]]*toolchain:[[:space:]]*"\([^"]*\)".*/\1/p' package.blood)"
+          version="$(sed -n 's/^[[:space:]]*toolchain:[[:space:]]*"\([^"]*\)".*/\1/p' workspace.blood)"
 
           if [ -z "$version" ]; then
-            echo "Could not read Blood version from package.blood" >&2
+            echo "Could not read Blood version from workspace.blood" >&2
             exit 1
           fi
 
