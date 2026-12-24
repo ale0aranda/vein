@@ -107,3 +107,17 @@ test "succeeded rejects nonzero exit status" {
         assert !succeeded(output)
     }
 }
+
+test "exit_code returns process exit code" {
+    provide { std.sys.Host } {
+        let output = run("false", [])?
+        assert exit_code(output) == .Some(1)
+    }
+}
+
+test "exit_code returns zero for successful process" {
+    provide { std.sys.Host } {
+        let output = run("true", [])?
+        assert exit_code(output) == .Some(0)
+    }
+}
