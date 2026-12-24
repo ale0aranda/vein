@@ -62,3 +62,10 @@ test "run rejects missing executable" {
         assert rejected
     }
 }
+
+test "run passes arguments correctly" {
+    provide { std.sys.Host } {
+        let output = run("printf", ["%s %s", "hello", "vein"])?
+        assert output.stdout == "hello vein"
+    }
+}
