@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Check and test
+    runs-on: ubuntu-24.04
+
+    env:
+      BLOOD_CC: clang
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang
+
+      - name: Read Blood version
+        id: blood-version
+        run: |
+          version="$(sed -n 's/^[[:space:]]*toolchain:[[:space:]]*"\([^"]*\)".*/\1/p' package.blood)"
+
+          if [ -z "$version" ]; then
+            echo "Could not read Blood version from package.blood" >&2
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install Blood
+        env:
+          BLOOD_VERSION: ${{ steps.blood-version.outputs.version }}
+        run: |
+          installer="https://raw.githubusercontent.com/anomalyco/blood/v${BLOOD_VERSION}/tools/install/install.sh"
+
+          curl -fsSLo "$RUNNER_TEMP/install-blood.sh" "$installer"
+          sh "$RUNNER_TEMP/install-blood.sh" --version "$BLOOD_VERSION"
+
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Blood installation
+        run: blood --version
+
+      - name: Check
+        run: blood check
+
+      - name: Test
+        run: blood test --engine native
+
+      - name: Lint
+        run: blood lint
