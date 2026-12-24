@@ -93,3 +93,17 @@ test "output returns stdout" {
         assert result == "hello\n"
     }
 }
+
+test "succeeded recognizes successful process" {
+    provide { std.sys.Host } {
+        let output = run("true", [])?
+        assert succeeded(output)
+    }
+}
+
+test "succeeded rejects nonzero exit status" {
+    provide { std.sys.Host } {
+        let output = run("false", [])?
+        assert !succeeded(output)
+    }
+}
