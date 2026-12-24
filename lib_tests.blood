@@ -49,3 +49,16 @@ fails { CheckedError } {
         std.sys.Nonzero { .. } => fail .Nonzero
     }
 }
+
+test "run rejects missing executable" {
+    provide { std.sys.Host } {
+        let rejected = try {
+            run("vein-command-that-does-not-exist", [])?
+            false
+        } catch {
+            std.sys.IoError { .. } => true
+        }
+
+        assert rejected
+    }
+}
