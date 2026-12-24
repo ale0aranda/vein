@@ -1,0 +1,12 @@
+Package {
+    name: "vein.examples"
+    caps: [.Process, .Stdio]
+
+    deps: [
+        Dep {
+            name: "vein"
+            source: .Path { path: ".." }
+            caps: [.Process]
+        }
+    ]
+}
