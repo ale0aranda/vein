@@ -125,3 +125,14 @@ pub fn exit_code(output: std.sys.Output) -> Option<u8> {
         .Signal { .. } | .Unknown => .None
     }
 }
+
+/// Executes a command with custom options and returns its standard output.
+pub fn output_with(
+    program: str,
+    move args: Vec<str>,
+    move options: Options
+) -> str
+needs { std.sys.Process }
+fails { std.sys.IoError, std.sys.Nonzero } {
+    run_checked_with(program, move args, move options)?.stdout
+}

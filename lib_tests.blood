@@ -194,3 +194,30 @@ test "run_checked_with rejects nonzero exit status" {
         assert rejected
     }
 }
+
+test "output_with returns stdout" {
+    provide { std.sys.Host } {
+        let options = Options {
+            cwd: .None,
+            env: .None,
+            timeout_ns: 0
+        }
+
+        let result = output_with("echo", ["hello"], options)?
+        assert result == "hello\n"
+    }
+}
+
+test "output_with rejects nonzero exit status" {
+    provide { std.sys.Host } {
+        let rejected = try {
+            let _ = output_with("false", [], Options {})?
+            false
+        } catch {
+            std.sys.Nonzero { .. } => true,
+            std.sys.IoError { .. } => false
+        }
+
+        assert rejected
+    }
+}
