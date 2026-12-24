@@ -1,0 +1,28 @@
+namespace vein
+
+/// Returns whether a process exited successfully.
+pub fn succeeded(output: std.sys.Output) -> bool {
+    exit_code(output) == .Some(0)
+}
+
+/// Returns the process exit code.
+///
+/// Returns None when the process was terminated by a signal
+/// or its exit status is unknown.
+pub fn exit_code(output: std.sys.Output) -> Option<u8> {
+    match output.status {
+        .Code { code } => .Some(code),
+        .Signal { .. } | .Unknown => .None
+    }
+}
+
+/// Executes a command with custom options and returns its standard output.
+pub fn output_with(
+    program: str,
+    move args: Vec<str>,
+    move options: Options
+) -> str
+needs { std.sys.Process }
+fails { std.sys.IoError, std.sys.Nonzero } {
+    run_checked_with(program, move args, move options)?.stdout
+}

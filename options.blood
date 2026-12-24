@@ -1,0 +1,39 @@
+namespace vein
+
+/// Options for configuring an external process.
+pub struct Options {
+    /// Working directory. None uses the current directory.
+    pub cwd: Option<str> = .None,
+
+    /// Environment entries in KEY=VALUE format.
+    /// None inherits the current environment.
+    /// Some replaces the entire environment.
+    pub env: Option<Vec<str>> = .None,
+
+    /// Maximum execution time in nanoseconds.
+    /// Zero means no timeout.
+    pub timeout_ns: u64 = 0
+}
+
+priv fn make_command(
+    program: str,
+    move args: Vec<str>,
+    move options: Options
+) -> std.sys.Command {
+    let cmd = std.sys.command(program)
+
+    cmd.args = move args
+    cmd.timeout_ns = options.timeout_ns
+
+    if options.cwd is .Some(path) {
+        cmd.cwd = path
+    }
+
+    let env = options.env
+    cmd.env = move env
+
+    cmd.stdout = .Capture
+    cmd.stderr = .Capture
+
+    cmd
+}
