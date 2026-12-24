@@ -77,3 +77,12 @@ test "run_checked accepts successful process" {
         assert output.status is .Code { code: 0 }
     }
 }
+
+test "run captures stdout and stderr independently" {
+    provide { std.sys.Host } {
+        let output = run("sh", ["-c", "printf hello; printf error >&2"])?
+
+        assert output.stdout == "hello"
+        assert output.stderr == "error"
+    }
+}
